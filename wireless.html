@@ -1232,7 +1232,12 @@
 			sensor_boot_time_138: {value: 15, validate: NCD_validators.number_range(0, 255)},
 
 			coefficient_542_active: {value: ""},
-			coefficient_542: {value: 889448, validate: NCD_validators.number_range(0, 4294967295)}
+			coefficient_542: {value: 889448, validate: NCD_validators.number_range(0, 4294967295)},
+
+			deadband_115_active: {value:""},
+			deadband_115: {value: 20, validate: NCD_validators.number_range(10, 255)},
+			filter_mode_115_active: {value:""},
+			filter_mode_115: {value: 0}
 		},
 		inputs: 0,
 		outputs: 1,
@@ -8831,8 +8836,63 @@
 			</div>
 			<div class="ncd-dependent" data-sensor-115>
 				<div class="form-row ncd-active-check">
+					<strong>Set Deadband</strong>
+					<p class="caption">
+						**Compatible only with sensors running firmware v5 or above.
+					</p>
+					<div>
+						<label for="node-input-deadband_115_active">Active:</label>
+						<input type="checkbox" id="node-input-deadband_115_active" class="ncd-config-toggle" data-target-id="node-input-deadband_115" value="1">
+					</div>
+					<div>
+						<label for="node-input-deadband_115"><i class="icon-tag"></i>Value:</label>
+						<input type="text" id="node-input-deadband_115">
+					</div>
+					<p class="caption">
+						Default value: 20 mg<br>
+					</p>
+				</div>
+				<div class="form-row ncd-active-check">
+					<strong>Set Filter Mode</strong>
+					<p class="caption">
+						**Compatible only with sensors running firmware v5 or above.<br>
+					</p>
+					<div>
+						<label for="node-input-filter_mode_115_active">Active:</label>
+						<input type="checkbox" id="node-input-filter_mode_115_active" class="ncd-config-toggle" data-target-id="node-input-filter_mode_115" value="1">
+					</div>
+					<div>
+						<label for="node-input-filter_mode_115"><i class="icon-tag"></i>Value:</label>
+						<select id="node-input-filter_mode_115">
+							<option value="0" selected>Level 1</option>
+							<option value="1">Level 2</option>
+							<option value="2">Level 3</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-row ncd-active-check">
+					<strong>Set Filter Cutoff</strong>
+					<p class="caption">
+						**Compatible only with sensors running firmware v3 or v4<br>
+					</p>
+					<div>
+						<label for="node-input-filter_cutoff_115_active">Active:</label>
+						<input type="checkbox" id="node-input-filter_cutoff_115_active" class="ncd-config-toggle" data-target-id="node-input-filter_cutoff_115" value="1">
+					</div>
+					<div>
+						<label for="node-input-filter_cutoff_115"><i class="icon-tag"></i>Value:</label>
+						<select id="node-input-filter_cutoff_115">
+							<option value="0">Level 1</option>
+							<option value="1" selected>Level 2</option>
+							<option value="2">Level 3</option>
+							<option value="3">Level 4</option>
+						</select>
+					</div>
+				</div>
+				<div class="form-row ncd-active-check">
 					<strong>Set Vibration Mode</strong>
 					<p class="caption">
+						**Compatible only with sensors running firmware v4 or below.<br>
 						Configures the specific operational mode for the vibration data payloads transmitted by the sensor.
 					</p>
 					<div>
@@ -8849,10 +8909,11 @@
 					<p class="caption">
 						Default value: Detailed Mode.
 					</p>
-				</div>
+				</div><
 				<div class="form-row ncd-active-check">
 					<strong>Set Offset Mode</strong>
 					<p class="caption">
+						**Compatible only with sensors running firmware v4 or below.<br>
 						When enabled, this removes the baseline noise floor exclusively from the ultrasound_dbuv, peak_ultrasound_dbuv, and pp_ultrasound_dbuv values.
 					</p>
 					<div>
@@ -8869,25 +8930,6 @@
 					<p class="caption">
 						Default value: Disabled.
 					</p>
-				</div>
-				<div class="form-row ncd-active-check">
-					<strong>Set Filter Cutoff</strong>
-					<p class="caption">
-						**Only for use with sensors with firmware versions 3 and above.<br>
-					</p>
-					<div>
-						<label for="node-input-filter_cutoff_115_active">Active:</label>
-						<input type="checkbox" id="node-input-filter_cutoff_115_active" class="ncd-config-toggle" data-target-id="node-input-filter_cutoff_115" value="1">
-					</div>
-					<div>
-						<label for="node-input-filter_cutoff_115"><i class="icon-tag"></i>Value:</label>
-						<select id="node-input-filter_cutoff_115">
-							<option value="0">Level 1</option>
-							<option value="1" selected>Level 2</option>
-							<option value="2">Level 3</option>
-							<option value="3">Level 4</option>
-						</select>
-					</div>
 				</div>
 			</div>
 			<div class="ncd-dependent" data-sensor-518>
