@@ -4,6 +4,33 @@ Notable changes to `@ncd-io/node-red-enterprise-sensors`. Newest first.
 
 ## v2.2.1
 
+### Added
+- **Type 138 - Wireless Radar Level Sensor.** Reports `distance` and `real_time_distance`. Network ID,
+  destination address, node ID, sampling interval (default 600 seconds) and Sensor Bootup Time are configured
+  through SYNC (Wireless Device Node or API Configuration Node). Sensor Bootup Time is the number of seconds
+  the sensor waits after powering the radar before it takes a reading (default 15, range 0 - 255).
+- **Type 102 (Strain Gauge): SYNC configuration.** Type 102 now has its own sensor definition with a
+  configuration map, so Network ID, Destination Address, Node ID, Sampling Interval, Output Data Rate and
+  Sampling Duration can be read and written through SYNC.
+- **Type 102: `total_samples`, `confidence` and `status` in `sensor_data`.** `total_samples` is the number of
+  samples in the capture. `confidence` is the share of the expected packets that arrived, for example
+  `100.00%`. `status` (`valid` or `failed`) is reported on firmware 12 and later only.
+- **Type 102: incomplete captures are now reported.** If a capture has not completed 60 seconds after its first
+  packet, the library sends what it received with
+  `error: 'Time Series Data Stream Timeout - incomplete data received'` in `sensor_data`, and `confidence` shows
+  how much of the capture arrived. The message carries the same `original` frame details as a completed
+  capture, taken from the last packet received. Before, an incomplete capture produced no message.
+- **Type 47 (Wireless Tilt Sensor): `report_type` in `sensor_data`** on firmware 4 and later. It is `Regular`
+  for a scheduled report and `Interrupt` for a report triggered by a tilt event.
+- **Type 127 (Wireless Vibration, Ultrasound and Temperature Sensor): low bias voltage error.** When the sensor
+  flags a low bias voltage, the message carries `error: 'Error found, low bias voltage'` in place of readings,
+  the same way the existing "Sensor Probe may be unattached" error is reported.
+- **Type 542 (Custom LWGY Flow Sensor): flow coefficient and status.**
+  - New Set Coefficient setting in the Wireless Device Node (`coefficient_542`, default 889448, range
+    0 - 4294967295), with the gateway helper `config_set_coefficient_542`.
+  - The FLY configuration report for firmware 2 and later includes `flow_coefficient` in pulses/m3.
+  - `sensor_data` includes `status` (`valid` or `invalid`) on firmware 3 and later.
+
 ### Changed
 - **Type 103 (Custom Wireless Accelerometer Sensor): gyro reports now use the same value types as accelerometer
   reports.** In `sensor_data` for a gyro capture, `probe_type` is `Gyro` (was `gyro`), `odr` is a number in Hz
@@ -11,6 +38,24 @@ Notable changes to `@ncd-io/node-red-enterprise-sensors`. Newest first.
   2000; was `'250dps'` etc.). Accelerometer captures already reported `Accel` and numeric `odr` / `fsr`, so the
   two probe types now match. Flows that compare the gyro `probe_type`, `odr` or `fsr` against the old string
   values need updating.
+- **Type 47: firmware 4 and later uses a new report layout.** `status` is read from bit 0 of the status byte,
+  and Roll and Pitch are read one byte later than before. Firmware 3 and earlier is parsed as before.
+- **Type 102: a capture is sent when its last packet arrives, even if earlier packets were lost.** Check
+  `confidence` to tell a complete capture from a partial one. Repeated packets are ignored, and a new first
+  packet restarts the capture.
+
+### Fixed
+- **Type 103: the FLY configuration report now shows the correct accelerometer sample rate for the ADXL382.**
+  ODR settings 2, 3 and 4 report `acc_sample_rate` as 1000Hz, 100Hz and 250Hz (were 2000Hz, 1000Hz and 100Hz,
+  the table for an earlier chip). `hpf_cutoff` is calculated from the sample rate, so it is corrected for the
+  same settings.
+- **A route trace started by another program on the same modem no longer stops Node-RED.** When two programs
+  share one modem (for example Node-RED connected through a gateway's serial tee) and the other one ran a route
+  trace, the reply reached this library and crashed the Node-RED process. Those replies are now ignored. A
+  route trace that completed earlier no longer produces a second, incorrect `route_info` message when another
+  program traces the same sensor.
+- **`route_trace` now returns its route when the address is given in uppercase.** Before, the trace was sent
+  but its reply was not matched, which crashed the Node-RED process. Use of lowercase addresses is unchanged.
 
 ## v2.2.0
 
