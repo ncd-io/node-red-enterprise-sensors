@@ -29,7 +29,14 @@ Notable changes to `@ncd-io/node-red-enterprise-sensors`. Newest first.
   - New Set Coefficient setting in the Wireless Device Node (`coefficient_542`, default 889448, range
     0 - 4294967295), with the gateway helper `config_set_coefficient_542`.
   - The FLY configuration report for firmware 2 and later includes `flow_coefficient` in pulses/m3.
-  - `sensor_data` includes `status` (`valid` or `invalid`) on firmware 3 and later.
+  - `sensor_data` includes `status` (`valid` or `invalid`) on firmware 2 and later.
+- **Type 115 (One Channel Ultrasound Sensor Gen 4): firmware 5 support.**
+  - New settings for firmware 5 and later: Filter Mode (`filter_mode_115`, Level 1, 2 or 3, default Level 1)
+    and Deadband (`deadband_115`, 10 - 255 mg, default 20 mg). Both are available in the Wireless Device Node
+    and through SYNC.
+  - Firmware 5 reports include `status` (`ok`, `data_invalid` or `signal_invalid`) and `kurtosis`.
+- **Type 105 (Automatic Luber with Ultrasound, pre-release): `status` in ultrasound reports** on firmware 4
+  and later (`ok`, `data_invalid` or `signal_invalid`).
 
 ### Changed
 - **Type 103 (Custom Wireless Accelerometer Sensor): gyro reports now use the same value types as accelerometer
@@ -40,6 +47,14 @@ Notable changes to `@ncd-io/node-red-enterprise-sensors`. Newest first.
   values need updating.
 - **Type 47: firmware 4 and later uses a new report layout.** `status` is read from bit 0 of the status byte,
   and Roll and Pitch are read one byte later than before. Firmware 3 and earlier is parsed as before.
+- **Type 115: firmware 5 and later reports a different set of values.** There is one report format, so
+  `mode` is no longer sent. Voltages are reported in microvolts as `rms_uV`, `peak_uV` and `peak_to_peak_uV`
+  (firmware 4 and earlier sends `rms_mV`, `peak_mV` and `peak_to_peak_mV` in millivolts), `rms_adc` is no
+  longer sent, and `temperature` can be negative. The dBuV values, `crest_factor_dB` and `freq_1` to `freq_3`
+  keep their names. Reports from firmware 4 and earlier are unchanged.
+- **Type 115: Vibration Mode, Offset Mode and Filter Cutoff do not apply to firmware 5.** Vibration Mode and
+  Offset Mode apply to firmware 4 and earlier, and Filter Cutoff to firmware 3 and 4. The Wireless Device Node
+  editor now states this on each setting.
 - **Type 102: a capture is sent when its last packet arrives, even if earlier packets were lost.** Check
   `confidence` to tell a complete capture from a partial one. Repeated packets are ignored, and a new first
   packet restarts the capture.
